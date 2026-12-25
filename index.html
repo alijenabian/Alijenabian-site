@@ -121,6 +121,7 @@
     .search input{width:100%;border:0;outline:none;background:transparent}
     .filters{display:flex;gap:7px;overflow:auto;padding:2px}
     .filter{white-space:nowrap;border:1px solid var(--line);background:transparent;border-radius:999px;padding:10px 13px;cursor:pointer}
+    #researchFilters[hidden]{display:none}
     .filter.active{background:#111;color:#fff;border-color:#111}
     .views{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
     .views button{border:0;background:transparent;border-radius:999px;padding:7px 10px;cursor:pointer}
@@ -349,6 +350,7 @@
       <div class="filters" id="filters"></div>
       <div class="views"><button class="active" id="gridBtn" title="Grid">▦</button><button id="listBtn" title="List">☷</button></div>
     </div>
+    <div class="filters" id="researchFilters" hidden style="margin:0 0 14px"></div>
     <div class="grid" id="projectGrid"></div>
   </section>
 
@@ -387,6 +389,7 @@
     <div class="project-content">
       <div><span class="project-kicker" id="modalIdeaLabel"></span><h2 id="modalTitle"></h2><p id="modalDesc"></p></div>
       <div class="specs" id="modalSpecs"></div>
+      <div id="modalArticleDownload" hidden><a class="filter" id="modalArticleLink" target="_blank" rel="noopener"></a></div>
     </div>
     <section class="project-process-wrap" id="modalProcessWrap" hidden>
       <div class="project-section-head"><h3 id="modalProcessTitle"></h3><p class="project-process-copy" id="modalProcessText"></p></div>
@@ -424,7 +427,7 @@ const copy={
   aboutCopy:'رویکرد من بر این ایده استوار است که طراحی خوب از خواندن دقیق زمینه آغاز می‌شود؛ از مورفولوژی و حافظه جمعی تا زیرساخت، اکولوژی و امکان اجرا.',
   fact1:'حوزه اصلی فعالیت',fact2:'سال تجربه حرفه‌ای',fact3:'تحلیل فضایی و داده‌محور',fact4:'پژوهش، ضابطه و راهنمای طراحی',
   footerTitle:'برای گفت‌وگو درباره یک پروژه',footerText:'برای همکاری حرفه‌ای، پروژه‌های طراحی، برنامه‌ریزی شهری و پژوهش می‌توانید مستقیماً با من در تماس باشید.',phoneLabel:'همراه',emailLabel:'ایمیل',footerNav:'دسترسی',footerLang:'زبان',copyright:'معماری · طراحی شهری · شهرسازی · پژوهش',
-  all:'همه',architecture:'معماری',urbanDesign:'طراحی شهری',urbanPlanning:'شهرسازی',research:'پژوهش',noResults:'پروژه‌ای با این جست‌وجو پیدا نشد.',year:'سال',location:'مکان',client:'کارفرما',role:'حوزه',status:'وضعیت',designIdea:'ایده و راهبرد طراحی',projectGallery:'گالری پروژه',relatedProjects:'پروژه‌های مرتبط',previousProject:'پروژه قبلی',nextProject:'پروژه بعدی',projectVideos:'ویدیوهای پروژه',video:'ویدیو',ongoing:'در حال توسعه',completed:'تکمیل‌شده',professional:'حرفه‌ای',study:'مطالعاتی'
+  all:'همه',architecture:'معماری',urbanDesign:'طراحی شهری',urbanPlanning:'شهرسازی',research:'پژوهش',scientificArticles:'مقالات علمی–پژوهشی',allResearch:'همه پژوهش‌ها',articleTopic:'موضوع مقاله',downloadArticle:'دانلود مقاله (PDF)',noResults:'پروژه‌ای با این جست‌وجو پیدا نشد.',year:'سال',location:'مکان',client:'کارفرما',role:'حوزه',status:'وضعیت',designIdea:'ایده و راهبرد طراحی',projectGallery:'گالری پروژه',relatedProjects:'پروژه‌های مرتبط',previousProject:'پروژه قبلی',nextProject:'پروژه بعدی',projectVideos:'ویدیوهای پروژه',video:'ویدیو',ongoing:'در حال توسعه',completed:'تکمیل‌شده',professional:'حرفه‌ای',study:'مطالعاتی'
  },
  en:{
   brand:'Alijenabian',navWork:'Work',navAbout:'About',navContact:'Contact',
@@ -437,7 +440,7 @@ const copy={
   aboutCopy:'My approach starts with a careful reading of context — from morphology and collective memory to infrastructure, ecology, and the realities of implementation.',
   fact1:'core fields of practice',fact2:'years of professional experience',fact3:'spatial & data-driven analysis',fact4:'research, codes & design guidance',
   footerTitle:'Start a conversation about a project',footerText:'For professional collaborations, design projects, urban planning, and research, you can contact me directly.',phoneLabel:'Mobile',emailLabel:'Email',footerNav:'Navigate',footerLang:'Language',copyright:'Architecture · Urban Design · Urban Planning · Research',
-  all:'All',architecture:'Architecture',urbanDesign:'Urban Design',urbanPlanning:'Urban Planning',research:'Research',noResults:'No projects match your search.',year:'Year',location:'Location',client:'Client',role:'Field',status:'Status',designIdea:'Design Idea & Strategy',projectGallery:'Project Gallery',relatedProjects:'Related Projects',previousProject:'Previous Project',nextProject:'Next Project',projectVideos:'Project Videos',video:'Video',ongoing:'Ongoing',completed:'Completed',professional:'Professional',study:'Study'
+  all:'All',architecture:'Architecture',urbanDesign:'Urban Design',urbanPlanning:'Urban Planning',research:'Research',scientificArticles:'Scientific Research Articles',allResearch:'All Research',articleTopic:'Article Topic',downloadArticle:'Download article (PDF)',noResults:'No projects match your search.',year:'Year',location:'Location',client:'Client',role:'Field',status:'Status',designIdea:'Design Idea & Strategy',projectGallery:'Project Gallery',relatedProjects:'Related Projects',previousProject:'Previous Project',nextProject:'Next Project',projectVideos:'Project Videos',video:'Video',ongoing:'Ongoing',completed:'Completed',professional:'Professional',study:'Study'
  }
 };
 const projects=[
@@ -469,8 +472,10 @@ const projects=[
  {id:'chaharbagh-village',cat:'planning',cover:'assets/chaharbagh-village/موقعیت قلعه2.jpg',coverFit:'contain',coverBg:'#efefea',images:['assets/chaharbagh-village/موقعیت قلعه2.jpg'],fa:{title:'طرح هادی روستای تاریخی چهارباغ ملارد',desc:'طرح هادی روستای چهارباغ با تمرکز بر شناخت ساختار کالبدی و طبیعی روستا، هسته تاریخی قلعه، مسیر قنات و الگوی سکونت شکل گرفته است. بررسی تحولات بافت و مشارکت اهالی، مبنای پیشنهادهایی برای سامان‌دهی معابر، توزیع خدمات و هدایت توسعه آینده متناسب با هویت و ظرفیت‌های روستا است.',loc:'چهارباغ، شهرستان ملارد',client:'بنیاد مسکن استان تهران',role:'شهرسازی و برنامه‌ریزی روستایی',status:'—'},en:{title:'Master Plan for the Historic Village of Chaharbagh, Malard',desc:'The village master plan examines the settlement’s physical and natural structure, historic fortified core, qanat route and residential patterns. Analysis of settlement change and community participation informs proposals for local access, public services and future development in keeping with the village’s identity and capacity.',loc:'Chaharbagh, Malard County',client:'Housing Foundation of Tehran Province',role:'Urban and Rural Planning',status:'—'},year:'1404 (2025–2026)'},
  {id:'rimdan',cat:'planning',cover:'assets/rimdan/file_00000000307c81f9b2b9098ceb6123af.jpg',images:['assets/rimdan/file_00000000307c81f9b2b9098ceb6123af.jpg'],fa:{title:'هاب صنعتی–لجستیکی ریمدان',desc:'ساختاردهی پهنه ۱۴۸۱ هکتاری مرزی با محور میانی، دو هاب خدماتی و شبکه لجستیک و زیرساخت.',loc:'دشتیاری',role:'شهرسازی',status:'در حال توسعه'},en:{title:'Rimdan Border Industrial Hub',desc:'A 1,481-hectare border development organized by a central spine, two service hubs, and logistics infrastructure.',loc:'Dashtyari',role:'Urban Planning',status:'Ongoing'},year:'2026'},
  {id:'andisheh',cat:'urban-design',cover:'assets/andisheh/7780086529680350976_282535785559145.jpg',images:["assets/andisheh/7780086529680350976_282535785559145.jpg","assets/andisheh/-1208675946961428736_282535475845607.jpg","assets/andisheh/-2002356971339768062_542051269152535.png.jpg","assets/andisheh/-5737950242991890685_542263514846778.png.jpg","assets/andisheh/2105551727262179074_544461401524294.png.jpg","assets/andisheh/29680301551591169_540857748483002.png.jpg","assets/andisheh/574776453825896195_541079126223554.png.jpg","assets/andisheh/8561147264353705728_345007541075561.png.jpg"],fa:{title:'مرکز گردشگری–خدماتی اندیشه',desc:'بازتعریف یک مرکز شهری مختلط با تمرکز بر سرزندگی، گردشگری، خدمات، فضای باز و اتصال به بافت پیرامون.',loc:'اندیشه',role:'طراحی شهری + شهرسازی',status:'در حال توسعه'},en:{title:'Andisheh Tourism & Hospitality CBD',desc:'Reframing a mixed-use urban center around vitality, tourism, services, open space, and stronger links to its surroundings.',loc:'Andisheh',role:'Urban Design + Planning',status:'Ongoing'},year:'2025–26'}
+,
+ {id:'dialectic-conservation-development',cat:'research',subcat:'scientific-articles',images:[],fa:{title:'تبیین مدل دیالکتیک حفاظت – توسعه در محدوده‌های شهری کهن',desc:'پژوهشی درباره رابطه دیالکتیکی حفاظت و توسعه در محدوده‌های شهری کهن و چارچوب نظری مواجهه با این دو رویکرد در بافت تاریخی شهر.',loc:'—',role:'مقاله علمی–پژوهشی',status:'—'},en:{title:'Explaining the Dialectical Model of Conservation and Development in Historic Urban Areas',desc:'Research on the dialectical relationship between conservation and development in historic urban areas and the theoretical framework for addressing these approaches in historic urban fabric.',loc:'—',role:'Scientific Research Article',status:'—'},year:'—'}
 ];
-let lang='en', active='all', view='grid';
+let lang='en', active='all', view='grid', researchSub='all';
 const categoryMap={architecture:'architecture','urban-design':'urbanDesign',planning:'urbanPlanning',research:'research'};
 function t(k){return copy[lang][k]||k}
 function setLanguage(next){
@@ -495,12 +500,16 @@ function renderFeatured(){
 function renderFilters(){
  const filters=[['all',t('all')],['architecture',t('architecture')],['urban-design',t('urbanDesign')],['planning',t('urbanPlanning')],['research',t('research')]];
  document.getElementById('filters').innerHTML=filters.map(([k,l])=>`<button class="filter ${active===k?'active':''}" data-filter="${k}">${l}</button>`).join('');
- document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{active=b.dataset.filter;renderFilters();renderProjects()});
+ document.querySelectorAll('#filters .filter').forEach(b=>b.onclick=()=>{active=b.dataset.filter;researchSub='all';renderFilters();renderProjects()});
+ const researchFilters=document.getElementById('researchFilters');
+ researchFilters.hidden=active!=='research';
+ researchFilters.innerHTML=[['all',t('allResearch')],['scientific-articles',t('scientificArticles')]].map(([k,l])=>`<button class="filter ${researchSub===k?'active':''}" data-research-filter="${k}">${l}</button>`).join('');
+ researchFilters.querySelectorAll('button').forEach(b=>b.onclick=()=>{researchSub=b.dataset.researchFilter;renderFilters();renderProjects()});
 }
 function renderProjects(){
  const q=document.getElementById('search').value.trim().toLowerCase();
  const list=projects.filter(p=>{
-  const c=active==='all'||p.cat===active; const txt=(p[lang].title+' '+p[lang].desc+' '+p[lang].loc+' '+p[lang].role).toLowerCase(); return c&&(!q||txt.includes(q));
+  const c=(active==='all'||p.cat===active)&&(active!=='research'||researchSub==='all'||p.subcat===researchSub); const txt=(p[lang].title+' '+p[lang].desc+' '+p[lang].loc+' '+p[lang].role).toLowerCase(); return c&&(!q||txt.includes(q));
  });
  const grid=document.getElementById('projectGrid');grid.className='grid'+(view==='list'?' list':'');
  if(!list.length){grid.innerHTML=`<div class="empty">${t('noResults')}</div>`;return}
@@ -509,15 +518,19 @@ function renderProjects(){
 }
 function openProject(id){
  const p=projects.find(x=>x.id===id); if(!p)return;
- document.getElementById('modalCategory').textContent=t(categoryMap[p.cat]);
+ document.getElementById('modalCategory').textContent=t(categoryMap[p.cat])+(p.subcat==='scientific-articles'?' · '+t('scientificArticles'):'');
  document.getElementById('modalTitle').textContent=p[lang].title;
- document.getElementById('modalIdeaLabel').textContent=t('designIdea');
+ document.getElementById('modalIdeaLabel').textContent=t(p.subcat==='scientific-articles'?'articleTopic':'designIdea');
  document.getElementById('modalDesc').textContent=p[lang].desc;
  document.getElementById('modalGalleryTitle').textContent=t('projectGallery');
  document.getElementById('modalRelatedTitle').textContent=t('relatedProjects');
  document.getElementById('modalSpecs').innerHTML=[
   [t('year'),p.year],[t('location'),p[lang].loc],...(p[lang].client?[[t('client'),p[lang].client]]:[]),[t('role'),p[lang].role],[t('status'),p[lang].status]
  ].map(([a,b])=>`<div class="spec"><small>${a}</small><strong>${b}</strong></div>`).join('');
+ const articleDownload=document.getElementById('modalArticleDownload');
+ const articleLink=document.getElementById('modalArticleLink');
+ articleDownload.hidden=!p.pdf;
+ if(p.pdf){articleLink.href=encodeURI(p.pdf);articleLink.textContent=t('downloadArticle');}else{articleLink.removeAttribute('href');articleLink.textContent='';}
  const hero=document.querySelector('.project-hero');
  hero.classList.toggle('has-image',!!p.cover);
  hero.style.backgroundImage=p.cover?`url('${encodeURI(p.cover)}')`:'';
